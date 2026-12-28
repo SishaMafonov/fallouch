@@ -2,6 +2,13 @@
 
 [Documentation](README.md) · [Decision history](Decisions.md)
 
+## 2026-12-28 · Main branch protection
+
+- Added [CODEOWNERS](../.github/CODEOWNERS) for all paths, including the ownership file itself.
+- Configured [owner review](Decisions.md#006--owner-approval-on-main) for changes to `main`.
+  GitHub accepted the owner's individual account as the sole bypass.
+- Reviewed the project scope. Gameplay, design and runtime code are unchanged.
+
 ## 0.1.0 · 2026-12-28 · Shaft Nine
 
 ### Playable slice

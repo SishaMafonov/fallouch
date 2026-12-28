@@ -38,3 +38,11 @@ Leave raw reference files alone. A false positive could hide a dynamically loade
 Keep an explicit allowlist, require review and quarantine suspected packages.
 An editor build consumed about 1.3 GiB during setup. Start the generated cache budget
 at 4 GiB to leave room for development builds. See [cleanup details](Hygiene.md).
+
+### 006 · Owner approval on main
+
+Use the [GitHub ruleset](https://github.com/SishaMafonov/fallouch/rules/30737485)
+for `main` and name the owner for every path in [CODEOWNERS](../.github/CODEOWNERS).
+Contributors push a separate branch and open a pull request. Only the repository
+owner can bypass the rule. Dismissing stale approvals keeps the owner's review
+tied to the changes being merged. The local cleanup hook runs independently.

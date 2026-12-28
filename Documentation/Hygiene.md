@@ -1,5 +1,12 @@
 # Pre-commit checks and cleanup
 
+## Contributing to main
+
+Push your changes to a separate branch and open a pull request against `main`.
+GitHub requires approval from `@SishaMafonov` for all files. New reviewable
+changes dismiss the approval. Only `@SishaMafonov` may push directly to `main`
+or bypass review. The same ruleset restricts force pushes and branch deletion.
+
 ## Set up each Windows checkout
 
 Git for Windows runs the hook with Windows PowerShell and UE 4.27's bundled Python.
