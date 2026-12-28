@@ -1,0 +1,3 @@
+# One /Game/ package or directory per line for dynamically loaded content.
+# Example (uncomment only when relevant)
+# /Game/Characters/Traveller

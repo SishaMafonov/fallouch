@@ -1,0 +1,27 @@
+# Personal reference library and local cleanup quarantine
+/References/
+/.hygiene/
+
+# Reproducible Unreal output
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Plugins/**/Intermediate/
+/Plugins/**/Binaries/
+/Content/Developers/
+/Content/Collections/
+
+# Visual Studio workspaces and local files
+/.vs/
+/.vscode/
+/.idea/
+*.sln
+*.suo
+*.user
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.sdf
+__pycache__/
+*.pyc
