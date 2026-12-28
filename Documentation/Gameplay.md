@@ -24,3 +24,8 @@ Follow the broken tracks to find the exit at the upper right.
 
 If the editor viewport lacks keyboard focus, click inside it before using the keys.
 Press Escape to stop Play in Editor.
+
+## Planned changes
+
+The [first chapter proposal](Planning/FirstChapter.md) adds an investigation,
+a peaceful diversion and a radio decision. These actions are absent from 0.1.0.

@@ -44,3 +44,9 @@ Its custom expression adds world-space grain and contact shadows. Vertex RGB sto
 pigment and alpha adds glow. The `Miner`, `BugA` and `BugB` parameters carry XY positions.
 `Miner.z` drives the muzzle flash. Adding another creature requires updating that fixed
 parameter set, the pawn's mesh list, the encounter roster and tests.
+
+## Proposed changes
+
+The [C++ roadmap](Planning/Roadmap.md) starts with a baseline scenario and a persistent
+inspection. It identifies the code changes needed before extra actors, travel and turns.
+See the [acceptance plan](Planning/Verification.md) for future checks.

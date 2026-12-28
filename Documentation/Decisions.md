@@ -46,3 +46,17 @@ for `main` and name the owner for every path in [CODEOWNERS](../.github/CODEOWNE
 Contributors push a separate branch and open a pull request. Only the repository
 owner can bypass the rule. Dismissing stale approvals keeps the owner's review
 tied to the changes being merged. The local cleanup hook runs independently.
+
+### 007 · Plan the opening before adding systems
+
+Keep the [reference analysis](Planning/Research.md) separate from the playable build.
+Use the manual to understand player-facing rules and the guide to identify edge cases.
+The [draft](Planning/README.md) proposes testing one persistent choice in Shaft Nine
+before adding settlements. Names, outcomes, tactical turns and costs remain open for review.
+
+### 008 · Compare scene readability before changing the art
+
+Use the [atmosphere study](Planning/Atmosphere.md) to review the original mine from its existing camera.
+The proposed chapter needs a safe first clue and a distinct pay chest. The current rail and two
+similar chests make these the first questions to test. Compare an early mockup with the baseline
+in grayscale and with audio muted. Lighting, props and sounds remain proposals until playtested.

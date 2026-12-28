@@ -31,3 +31,11 @@ There is no persistence, dialogue, inventory or additional level in this build.
 The supply chests, lamps and crystal formations are scenery.
 The next design review should assess how much pressure the two creatures apply
 when the player uses automatic targeting.
+
+## Proposed campaign · Six Below
+
+Six knocks come from a shaft marked empty. One winch serves both the stranded
+crew and the flood shutter. The miner chooses whom to warn and which risks to take.
+Read the [story draft](Planning/Story.md) and [implementation plan](Planning/README.md).
+The campaign is still in design.
+The [visual research](Planning/Atmosphere.md) proposes ways to make the first clues readable.

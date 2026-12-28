@@ -2,6 +2,23 @@
 
 [Documentation](README.md) · [Decision history](Decisions.md)
 
+## 2026-12-28 · Visual and audio research
+
+- Reviewed 28 gallery entries, grouped 18 distinct views into nine comparisons and indexed
+  interviews, production slides, period press and sound references in the ignored library.
+- Added [atmosphere notes](Planning/Atmosphere.md) and compared the 4:3 Shaft Nine render with
+  the proposed first investigation. Rail placement and chest identification need a mockup.
+- Verified gallery loading, navigation, document links, file lengths and Git exclusions.
+  Reviewed gameplay, implementation and setup. No runtime, art, build or hook changes.
+
+## 2026-12-28 · Campaign planning
+
+- Indexed the two requested references locally and checked the Git exclusion.
+- Added [research notes](Planning/Research.md), an [original story draft](Planning/Story.md)
+  and a [staged implementation plan](Planning/Roadmap.md) with [acceptance cases](Planning/Verification.md).
+- Reviewed the current game, setup and technical notes. No gameplay, build or hook changes.
+- Checked links, page lengths and proposed route costs. Runtime tests await implementation.
+
 ## 2026-12-28 · Main branch protection
 
 - Added [CODEOWNERS](../.github/CODEOWNERS) for all paths, including the ownership file itself.

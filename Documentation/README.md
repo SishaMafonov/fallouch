@@ -1,10 +1,14 @@
 # Fallouch documentation
 
 The current playable slice is **Shaft Nine**, version 0.1.0.
+The [Six Below mechanics plan](Planning/README.md) describes proposed work after that build.
 
 | Page | Use it to |
 | --- | --- |
 | [Game design](Design.md) | Understand the premise, goals and scope |
+| [Mechanics plan](Planning/README.md) | Review the original plot, first chapter, C++ milestones and tests |
+| [Reference analysis](Planning/Research.md) | Trace design proposals to the manual and walkthrough |
+| [Visual atmosphere](Planning/Atmosphere.md) | Compare lighting, scenery, dialogue and sound with the proposed opening |
 | [Gameplay](Gameplay.md) | Learn the controls and encounter rules |
 | [Decisions](Decisions.md) | See why technical and design choices were made |
 | [Implementation](Implementation.md) | Locate the code, map and material |
