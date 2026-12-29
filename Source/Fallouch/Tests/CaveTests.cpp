@@ -2,6 +2,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 #include "../CaveGameMode.h"
+#include "../CaveCampaign.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -101,6 +102,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCaveStageTest, "Fallouch.Game.Stage",
 
 bool FCaveStageTest::RunTest(const FString& Parameters)
 {
+    if (!FParse::Param(FCommandLine::Get(), TEXT("FallouchBaseline")))
+    {
+        AddInfo(TEXT("Use -FallouchBaseline for the original room. See Scripts/TestGame.ps1."));
+        return true;
+    }
     UWorld* World = GEngine->GameViewport ? GEngine->GameViewport->GetWorld() : nullptr;
     APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
     ACavePawn* Pawn = PC ? Cast<ACavePawn>(PC->GetPawn()) : nullptr;
@@ -149,7 +155,21 @@ bool FCaveStageTest::RunTest(const FString& Parameters)
 
     if (FParse::Param(FCommandLine::Get(), TEXT("FallouchPreview")))
     {
-        FScreenshotRequest::RequestScreenshot(TEXT("ShaftNine.png"), false, false);
+        // The script launches the chapter in a fresh Unreal process after this room.
+        // Send a real save through that boundary, independent of the player's slots.
+        FString Transfer;
+        FGuid Id;
+        if (FParse::Value(FCommandLine::Get(),TEXT("FallouchTransfer="),Transfer) &&
+            FGuid::ParseExact(Transfer,EGuidFormats::Digits,Id))
+        {
+            FCaveEncounter Shift;
+            Shift.BeginChapter();
+            Shift.Interact(EProp::Rail);
+            FString Result;
+            TestTrue(TEXT("Write the inspected rail for the next process"),
+                UCaveCampaign::SaveSlot(Shift,TEXT("ChapterBoot_") + Id.ToString(),Result));
+        }
+        FScreenshotRequest::RequestScreenshot(TEXT("ShaftNineBaseline.png"), false, false);
         ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.f));
     }
     // Send synthetic input through the game controller. No desktop input or cursor movement.

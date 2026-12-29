@@ -46,7 +46,7 @@ void FCaveMesh::Facet(FVector A, FVector B, FVector C, uint32 Color, FVector Out
     const float Key = FMath::Max(0.f, N | FVector(-.61f, .29f, .73f));
     const float Rim = FMath::Max(0.f, N | FVector(.6f, -.7f, .38f));
     const float Value = .52f + .62f * Key + .35f * FMath::Pow(Rim, 4.f) + .18f * N.Z;
-    const FColor Ink = Paint(Color, Color >> 24 ? 1.f : Value);
+    const FColor Ink = Paint(Color, Color >> 24 ? 1.f : Value * LightScale);
     Face(A, B, C, Ink, Ink, Ink);
 }
 

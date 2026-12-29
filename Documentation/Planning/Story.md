@@ -2,19 +2,24 @@
 
 [Plan](README.md) · [Opening chapter](FirstChapter.md) · [Tide rules](Rules.md#tide-clock)
 
-**Original campaign proposal.** Years after the coast subsided, the people of Brinehook
+**Scope.** The local 0.7.0 chapter covers Act I through the reply at the tally house.
+The next two acts and the epilogue are proposals.
+
+Years after the coast subsided, the people of Brinehook
 built their market in the dry dock of an old slate mine. At high tide a steel shutter seals the dock.
 The mine cage and the shutter run off the same winch.
 
 ## Act I · The empty shift
 
 The last shift ends with the miner trapped in Shaft Nine. Six slow knocks come up the rail.
-The attendance board says everyone is out. Tap the rail twice and six different hands answer in turn.
+The attendance board says everyone is out. Tap the rail and six different hands answer in turn.
 On screen, six lamp filaments blink in time, so the clue also works with sound off.
 
-Two crawlers feed on vibrations. Clear the track with the rivet gun or draw them into a disused siding.
+Two crawlers feed on vibrations. Fight with rivets and close strikes or draw them into a disused siding.
 A pay chest holds six brass shift tags stamped with today's date. A line on the radio is still open.
 Broadcast the emergency on the market channel or call the winch keeper privately.
+A private call with tags or Persuasion 2 brings discreet help. At Persuasion 3, Nell admits
+she erased the shift. Both concessions depend on what she hears before the call ends.
 Take the lit tunnel to the tally house. The first reply already reflects the choice.
 
 ## Act II · Who signed them in?
@@ -29,7 +34,7 @@ as a counterweight, provided someone can fit a brake clamp and the dockhands agr
 
 A public warning starts the market evacuation and brings volunteers. Nell refuses her private discount.
 A private call earns Nell's trust and a cheaper clamp. The market keeps trading until someone warns it.
-Showing the tags or demonstrating the signal to the dockhands can still recruit them.
+If help is still missing, showing the tags or demonstrating the signal can recruit the dockhands.
 The roster is useful proof. Losing access to it never removes the basic decision.
 
 ## Act III · The last stroke

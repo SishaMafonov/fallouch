@@ -5,7 +5,8 @@
 The [English manual](https://cdn.akamai.steamstatic.com/steam/apps/38400/manuals/Fallout_manual_English.pdf) describes the intended player experience.
 The [walkthrough](https://lemmings19.github.io/fallout-1-walkthrough/#intro) is Per Jorner's guide, version 1.1.1.
 It includes observations from a particular game version, opinions and uncertain reports.
-Use those as playtest warnings. The proposals below are specific to Fallouch.
+Use those as playtest warnings. The table mixes implemented chapter rules and longer-term proposals.
+See [combat movement and costs](Rules.md#combat) for the playable chapter.
 
 ## Reading map
 
@@ -27,10 +28,11 @@ The walkthrough links open the corresponding sections. Both documents have local
 
 ## Three decisions this changes
 
-1. **A quest can end while enemies live.** The current kill counter cannot represent a diversion.
-   Store the route chosen separately from creature health. See [chapter](FirstChapter.md).
+1. **A quest can end while enemies live.** The original kill counter could not represent a diversion.
+   The [chapter](FirstChapter.md) now stores the route chosen separately from creature health.
 2. **Menus must not change action costs.** The manual distinguishes opening inventory from using items.
-   The guide reports alternative ways to use items during combat. Charge the action once across all inputs.
+   The guide reports alternative ways to use items during combat. In Shaft Nine a dressing costs 2 AP
+   after opening inventory for 2 AP. Saving with the pack open preserves the access already paid for.
 3. **A scene cannot be the only record of a decision.** The guide describes outcomes that depend
    on previous visits and event ordering. Resolve the ending from saved facts and show the reasons.
    See [campaign outcomes](Story.md) and [boundary tests](Verification.md).

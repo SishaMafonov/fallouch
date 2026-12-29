@@ -20,6 +20,7 @@ struct FCaveMesh
 
     // Keep the key light fixed in world space when a model turns.
     float Yaw = 0.f;
+    float LightScale = 1.f;
 
 private:
     void Facet(FVector A, FVector B, FVector C, uint32 Color, FVector Outward);

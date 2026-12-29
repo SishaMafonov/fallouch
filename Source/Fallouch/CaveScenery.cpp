@@ -1,6 +1,7 @@
 #include "CaveScenery.h"
 #include "CaveMesh.h"
 #include "CaveEncounter.h"
+#include "MineProps.h"
 
 namespace CaveScenery
 {
@@ -36,6 +37,28 @@ namespace CaveScenery
                 const float Amount = FMath::Max(0.f, 1.f - FVector2D::Distance(XY, Center) / Radius);
                 RGB += Tint * (Amount * Amount);
             };
+            if (Game.bChapter)
+            {
+                // Long, pale veins across the walking floor. Leave the strongest values to
+                // the miner, the warning paint and the working equipment.
+                const float Seam = FMath::PerlinNoise2D(FVector2D(XY.X/225.f,(XY.Y+.28f*XY.X)/26.f));
+                RGB = FVector(53,61,64) * (Light * (1.f + .34f*Veins + .13f*Seam));
+                for (FVector2D C : Crystals) LightPool(C,215,FVector(1,23,27));
+                LightPool(Lanterns[0],285,FVector(117,69,24));
+                LightPool(Lanterns[1],269,FVector(87,44,12));
+                LightPool(Lanterns[2],242,FVector(86,50,21));
+                LightPool(Game.Exit,412,FVector(158,82,28));
+                LightPool(FVector2D(ShaftNine::Siding()),230,FVector(53,24,16));
+                LightPool(FVector2D(ShaftNine::Anchor(EProp::Rail)),210,FVector(57,42,18));
+                LightPool(FVector2D(ShaftNine::Anchor(EProp::Switch)),221,FVector(80,48,20));
+                LightPool(FVector2D(ShaftNine::Anchor(EProp::Radio)),215,FVector(16,54,49));
+                for (EProp Prop : {EProp::Rail,EProp::Chest,EProp::Switch,EProp::Radio})
+                {
+                    const FVector2D Offset = XY - FVector2D(ShaftNine::Anchor(Prop)) - FVector2D(19,-8);
+                    RGB *= FMath::Clamp((Offset*FVector2D(.65f,1.f)).Size()/81.f,.26f,1.f);
+                }
+                return FColor(uint8(RGB.X), uint8(RGB.Y), uint8(RGB.Z), 0);
+            }
             for (FVector2D C : Crystals) LightPool(C, 245, FVector(2,83,83));
             for (FVector2D L : Lanterns) LightPool(L, 254, FVector(139,71,16));
             LightPool(Game.Exit, 382, FVector(143,72,17));
@@ -90,7 +113,8 @@ namespace CaveScenery
         }
 
         // Each stack has its own leaning spine with chipped horizontal strata.
-        void Basalt(FCaveMesh& M, FRandomStream& R, FVector Base, float W, float D, float Height, uint32 Rock)
+        void Basalt(FCaveMesh& M, FRandomStream& R, FVector Base, float W, float D, float Height, uint32 Rock,
+            bool bSlate = false)
         {
             constexpr int32 Sides = 7;
             constexpr float Widths[] = { 1.f, .94f, .8f, .74f, .45f };
@@ -117,6 +141,19 @@ namespace CaveScenery
                         const uint32 Ink = FCaveMesh::Paint(Rock,Value).ToPackedARGB();
                         M.Tri(Prev[I],Prev[J],Ring[I],Ink);
                         M.Tri(Prev[J],Ring[J],Ring[I],Ink);
+                        if (bSlate && L==2 && Height>90.f && (I+J)%3!=0)
+                        {
+                            // Chipped slate bedding. Follow the actual two triangles across a face
+                            // so each pale lip reads immediately above its recessed joint.
+                            const float T = .34f+.12f*FMath::Sin(Base.X*.14f + I*.6f);
+                            const FVector Out = ((Ring[I]+Ring[J])*.5f-Base).GetSafeNormal2D()*1.5f;
+                            const FVector Left = FMath::Lerp(Prev[I],Ring[I],T)+Out;
+                            const FVector Split = FMath::Lerp(Prev[J],Ring[I],T)+Out;
+                            const FVector Right = FMath::Lerp(Prev[J],Ring[J],T)+Out;
+                            M.Tri(Left,Split,Split-Up*5,FCaveMesh::Paint(Rock,.42f).ToPackedARGB());
+                            M.Tri(Right,Split,Split-Up*5,FCaveMesh::Paint(Rock,.42f).ToPackedARGB());
+                            M.Tri(Left,Split,Split+Up*2,FCaveMesh::Paint(Rock,1.12f).ToPackedARGB());
+                        }
                         if (L==4)
                         {
                             M.Tri(Ring[I],Ring[J],Base+Lean+Up*Height*1.08f,Rock);
@@ -158,8 +195,10 @@ namespace CaveScenery
                         const float Cut = FMath::Clamp((520.f-Wall.Y)/556.f,.09f,1.f);
                         const float Rise = (Row == 0 ? 128.f : 306.f + Row*45.f)*Cut;
                         const uint32 Colors[] = { 0x444b58, 0x30374a, 0x1e2333, 0x10131e };
+                        const uint32 Slate[] = { 0x353e45, 0x252c31, 0x161a20, 0x0b0c10 };
                         const float W = Spacing*R.FRandRange(.8f,1.84f);
-                        Basalt(M,R,P,W,W*1.25f,Rise*R.FRandRange(.47f,1.33f),Colors[Row]);
+                        Basalt(M,R,P,W,W*1.25f,Rise*R.FRandRange(.47f,1.33f),
+                            Game.bChapter ? Slate[Row] : Colors[Row],Game.bChapter);
                         if (Row==0) Rubble(M,R,P,105,24,11);
                     }
                 }
@@ -168,13 +207,13 @@ namespace CaveScenery
             {
                 const FVector P(Pillar.Position,0);
                 Rubble(M,R,P,178,38,95);
-                Basalt(M,R,P,Pillar.Radius,Pillar.Radius,103.f,0x424958);
+                Basalt(M,R,P,Pillar.Radius,Pillar.Radius,103.f,Game.bChapter ? 0x373f42 : 0x424958,Game.bChapter);
                 for (int32 I=0; I<6; ++I)
                 {
                     const FVector Base = P + FVector(Pillar.Radius*.56f,0,0).RotateAngleAxis(60.f*I,Up);
-                    Basalt(M,R,Base,38,38,R.FRandRange(74,201),0x526074);
+                    Basalt(M,R,Base,38,38,R.FRandRange(74,201),Game.bChapter ? 0x444e56 : 0x526074,Game.bChapter);
                 }
-                Basalt(M,R,P,64,61,P.X<0 ? 277.f : 208.f,0x667184);
+                Basalt(M,R,P,64,61,P.X<0 ? 277.f : 208.f,Game.bChapter ? 0x566166 : 0x667184,Game.bChapter);
             }
         }
 
@@ -190,7 +229,7 @@ namespace CaveScenery
             M.Ball(P+FVector(0,11,11),FVector(7,3,7),0xffffe47e);
         }
 
-        void Mineral(FCaveMesh& M, FRandomStream& R, FVector P)
+        void Mineral(FCaveMesh& M, FRandomStream& R, FVector P, bool bChapter)
         {
             Rubble(M,R,P,97,26,34);
             for (int32 I=0; I<10; ++I)
@@ -198,21 +237,22 @@ namespace CaveScenery
                 const float Size = R.FRandRange(7,22);
                 const FVector Lean = FVector(Size*1.9f,0,0).RotateAngleAxis(I*141.f,Up);
                 const FVector Root = P + Lean*.95f;
-                const FVector Tip = Root + Lean + Up*R.FRandRange(35,128);
+                const FVector Tip = Root + Lean + Up*R.FRandRange(35,128)*(bChapter ? .46f : 1.f);
                 const FVector End = Tip + (Tip-Root).GetSafeNormal()*Size*1.7f;
                 const FVector Axis = (End-Root).GetSafeNormal();
                 FVector U, V;
                 Axis.FindBestAxisVectors(U,V);
                 const uint32 Hues[] = {0x154253,0x267d89,0x33b8ae,0x65ccbf,0x2d8191};
+                const uint32 Oxide[] = {0x213d40,0x355451,0x426862,0x597971,0x43575c};
                 const FColor Base = M.Paint(0x102838);
                 for (int32 J=0; J<5; ++J)
                 {
                     const FVector A = U.RotateAngleAxis(J*72.f,Axis)*Size;
                     const FVector B = U.RotateAngleAxis((J+1)*72.f,Axis)*Size;
-                    const FColor Top = M.Paint(Hues[(I+J)%5]);
+                    const FColor Top = M.Paint(bChapter ? Oxide[(I+J)%5] : Hues[(I+J)%5]);
                     M.Face(Root+A,Root+B,Tip+A,Base,Base,Top);
                     M.Face(Tip+B,Tip+A,Root+B,Top,Top,Base);
-                    M.Face(Tip+A,Tip+B,End,Top,Top,M.Paint(0x4099ffec));
+                    M.Face(Tip+A,Tip+B,End,Top,Top,M.Paint(bChapter ? 0x87a9a0 : 0x4099ffec));
                 }
             }
         }
@@ -291,11 +331,16 @@ namespace CaveScenery
             M.Box(P+FVector(0,-267,93),FVector(356,20,216),0x0b0b17);
         }
 
-        void Props(FCaveMesh& M, FRandomStream& R)
+        void Props(FCaveMesh& M, FRandomStream& R, bool bChapter)
         {
-            for (FVector2D XY : Crystals) Mineral(M,R,FVector(XY,0));
+            for (FVector2D XY : Crystals)
+            {
+                if (bChapter && XY.X>700.f) continue; // Clear the siding.
+                Mineral(M,R,FVector(XY,0),bChapter);
+            }
             for (FVector2D XY : Lanterns)
             {
+                if (bChapter && XY.X<-500.f) continue; // The pay chest now has a tally rack.
                 const FVector P(XY,0);
                 Rubble(M,R,P,83,9,23);
                 M.Rod(P,P+Up*95,8,7,0x78503a);
@@ -331,6 +376,7 @@ namespace CaveScenery
         Floor(Mesh,Random,Game);
         Walls(Mesh,Random,Game);
         Tunnel(Mesh,Random,FVector(Game.Exit,0));
-        Props(Mesh,Random);
+        Props(Mesh,Random,Game.bChapter);
+        if (Game.bChapter) BuildWorkings(Mesh);
     }
 }

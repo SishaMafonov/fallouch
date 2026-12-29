@@ -11,40 +11,51 @@ namespace CaveFigures
     constexpr uint32 Canvas = 0x29839A;
     constexpr uint32 Leather = 0x743E2D;
 
-    static void RivetGun(FCaveMesh& Mesh, FVector Breech)
+    static void RivetGun(FCaveMesh& Mesh, FVector Breech, FRotator Rotation)
     {
+        const FVector Axis = Rotation.Vector();
+        const FVector Up = Rotation.RotateVector(FVector::UpVector);
         // Padded stock, brass receiver, magazine and a ribbed heat shield.
-        Mesh.Box(Breech + FVector(-19, 0, 0), FVector(25, 9, 10), Leather);
-        Mesh.Box(Breech + FVector(-30, 0, 0), FVector(5, 11, 12), Rubber);
-        Mesh.Box(Breech, FVector(25, 12, 14), Gunmetal);
-        Mesh.Box(Breech + FVector(3, 0, 3), FVector(14, 14, 9), Brass);
-        Mesh.Box(Breech + FVector(-4, 0, 8), FVector(8, 6, 4), Rubber);
-        Mesh.Box(Breech + FVector(9, 0, -11), FVector(10, 9, 14), Steel, FRotator(-14, 0, 0));
-        Mesh.Rod(Breech + FVector(12, 0, 0), Breech + FVector(60, 0, 0), 5, 4, Gunmetal);
-        Mesh.Rod(Breech + FVector(13, 0, 0), Breech + FVector(34, 0, 0), 7, 6, Leather);
+        Mesh.Box(Breech - Axis*19, FVector(25, 9, 10), Leather, Rotation);
+        Mesh.Box(Breech - Axis*30, FVector(5, 11, 12), Rubber, Rotation);
+        Mesh.Box(Breech, FVector(25, 12, 14), Gunmetal, Rotation);
+        Mesh.Box(Breech + Axis*3 + Up*3, FVector(14, 14, 9), Brass, Rotation);
+        Mesh.Box(Breech - Axis*4 + Up*8, FVector(8, 6, 4), Rubber, Rotation);
+        Mesh.Box(Breech + Axis*9 - Up*11, FVector(10, 9, 14), Steel, Rotation + FRotator(-14, 0, 0));
+        Mesh.Rod(Breech + Axis*12, Breech + Axis*60, 5, 4, Gunmetal);
+        Mesh.Rod(Breech + Axis*13, Breech + Axis*34, 7, 6, Leather);
         for (int32 X = 35; X <= 45; X += 5)
         {
-            Mesh.Rod(Breech + FVector(X, 0, 0), Breech + FVector(X + 2, 0, 0), 6, 6, Steel);
+            Mesh.Rod(Breech + Axis*X, Breech + Axis*(X+2), 6, 6, Steel);
         }
-        Mesh.Rod(Breech + FVector(53, 0, 0), Breech + FVector(60, 0, 0), 6, 6, Rubber);
-        Mesh.Rod(Breech + FVector(55, 0, 0), Breech + FVector(58, 0, 0), 6.5f, 6.5f, Brass);
+        Mesh.Rod(Breech + Axis*53, Breech + Axis*60, 6, 6, Rubber);
+        Mesh.Rod(Breech + Axis*55, Breech + Axis*58, 6.5f, 6.5f, Brass);
     }
 
-    void Miner(FCaveMesh& Mesh, float Time, float Stride, float Shot)
+    void Miner(FCaveMesh& Mesh, float Time, float Stride, float Attack, bool bMelee)
     {
+        // A short drive into the shell, then a slower return to the ready position.
+        // Swing the padded stock forward and down, keeping both hands fixed on the gun.
+        const float Shot = bMelee ? 0.f : Attack;
+        const float Phase = bMelee ? FMath::Min((1.f-Attack)/.4f, Attack/.6f) : 0.f;
+        const float Strike = FMath::SmoothStep(0.f, 1.f, Phase);
+        const FRotator Weapon(22*Strike, -119*Strike, 0);
+        const FRotator Twist(0, -29*Strike, 0);
         const float Swing = FMath::Sin(Stride);
         const float Step = FMath::Min(Stride, 1.f);
         const float Breath = FMath::Sin(2.6f * Time);
-        const FVector Hips(0, 0, -3 * FMath::Abs(Swing));
-        const FVector Torso = Hips + FVector(-2 * Shot, 0, 1.3f * Breath);
-        const FVector Breech = Torso + FVector(28 - 5 * Shot, 10, 119);
+        const FVector Hips(12*Strike, 0, -3*FMath::Abs(Swing) - 10*Strike);
+        const FVector Torso = Hips + FVector(9*Strike - 2*Shot, 0, 1.3f*Breath - 3*Strike);
+        const FVector Breech = Torso + FVector(28 - 5*Shot + 15*Strike, 10 - 30*Strike, 119 - 13*Strike);
         for (float S : {-1.f, 1.f})
         {
             const float Reach = Swing * S;
             const float Lift = FMath::Max(0.f, S * FMath::Cos(Stride)) * Step;
             const FVector Hip = Hips + FVector(0, 10 * S, 83);
-            const FVector Knee = Hips + FVector(8 + 14 * Reach, 14 * S, 46 + 10 * Lift);
-            const FVector Foot(31 * Reach - 6 * S * (1 - Step), 15 * S, 9 + 12 * Lift);
+            const float Lunge = S < 0.f ? Strike : 0.f;
+            const FVector Knee = Hips + FVector(8 + 14*Reach + 19*Lunge, (14 + 5*Strike)*S, 46 + 10*Lift);
+            const FVector Foot(31*Reach - 6*S*(1-Step) + 26*Lunge, (15 + 6*Lunge)*S,
+                9 + 12*Lift + 20*Lunge*(1-Lunge));
             Mesh.Rod(Hip, Knee, 12, 9, 0x304356);
             Mesh.Rod(Knee, Foot, 9, 6, Rubber);
             Mesh.Ball(Knee + FVector(3, 0, 0), FVector(10, 10, 12), Gunmetal, 7, 4);
@@ -52,9 +63,17 @@ namespace CaveFigures
             Mesh.Box(Foot + FVector(4, 0, -2), FVector(28, 16, 11), Rubber);
             Mesh.Box(Foot + FVector(13, 0, 0), FVector(11, 16, 9), Gunmetal);
 
-            const FVector Shoulder = Torso + FVector(1, 21 * S, 125);
-            const FVector Elbow = Torso + (S > 0 ? FVector(3, 29, 100) : FVector(24, -23, 106));
-            const FVector Hand = Breech + (S > 0 ? FVector(-6, 1, -8) : FVector(19, -4, -5));
+            const FVector Shoulder = Torso + Twist.RotateVector(FVector(1, 21*S, 125));
+            const FVector Hand = Breech + Weapon.RotateVector(S > 0 ? FVector(-6, 1, -8) : FVector(19, -4, -5));
+            FVector Elbow = Torso + (S > 0 ? FVector(3, 29, 100) : FVector(24, -23, 106));
+            if (Strike > 0.f)
+            {
+                // Bend the two arm segments down and out from the shoulder-to-grip line.
+                const FVector Half = (Hand-Shoulder)*.5f;
+                const FVector Bend = FVector::VectorPlaneProject(FVector(0, S, -1), Half.GetSafeNormal()).GetSafeNormal();
+                const float Height = FMath::Sqrt(FMath::Max(0.f, 30.f*30.f - Half.SizeSquared()));
+                Elbow = FMath::Lerp(Elbow, Shoulder + Half + Bend*Height, Strike);
+            }
             Mesh.Rod(Shoulder, Elbow, 11, 8, Canvas);
             Mesh.Ball(Shoulder, FVector(12, 11, 11), 0x54B3B7, 7, 4);
             Mesh.Rod(FMath::Lerp(Shoulder, Elbow, 0.25f), FMath::Lerp(Shoulder, Elbow, 0.43f), 12, 11, Brass);
@@ -64,17 +83,18 @@ namespace CaveFigures
         }
 
         Mesh.Ball(Hips + FVector(0, 0, 83), FVector(15, 22, 14), 0x354B5B);
-        Mesh.Ball(Torso + FVector(1, 0, 112), FVector(18, 24, 31), Canvas);
+        Mesh.Ball(Torso + FVector(1, 0, 112), FVector(18, 24, 31), Canvas, 8, 5, Twist);
         Mesh.Box(Hips + FVector(0, 0, 92), FVector(32, 44, 9), Leather);
         Mesh.Box(Hips + FVector(17, 0, 92), FVector(4, 10, 8), Brass);
         Mesh.Box(Hips + FVector(0, -23, 87), FVector(19, 11, 17), 0xA76134);
-        Mesh.Box(Torso + FVector(-19, 0, 112), FVector(19, 34, 41), 0x574039);
-        Mesh.Box(Torso + FVector(-29, 0, 107), FVector(8, 27, 21), 0xA56442);
-        Mesh.Rod(Torso + FVector(-22, -22, 129), Torso + FVector(-22, 22, 129), 9, 9, 0xBC864B);
+        auto OnJacket = [&](FVector Offset) { return Torso + Twist.RotateVector(Offset); };
+        Mesh.Box(OnJacket(FVector(-19, 0, 112)), FVector(19, 34, 41), 0x574039, Twist);
+        Mesh.Box(OnJacket(FVector(-29, 0, 107)), FVector(8, 27, 21), 0xA56442, Twist);
+        Mesh.Rod(OnJacket(FVector(-22, -22, 129)), OnJacket(FVector(-22, 22, 129)), 9, 9, 0xBC864B);
         for (float S : {-1.f, 1.f})
         {
-            Mesh.Rod(Torso + FVector(-22, 9 * S, 129), Torso + FVector(-22, 14 * S, 129), 10, 10, Leather);
-            Mesh.Box(Torso + FVector(14, 11 * S, 116), FVector(6, 5, 35), Leather);
+            Mesh.Rod(OnJacket(FVector(-22, 9*S, 129)), OnJacket(FVector(-22, 14*S, 129)), 10, 10, Leather);
+            Mesh.Box(OnJacket(FVector(14, 11*S, 116)), FVector(6, 5, 35), Leather, Twist);
         }
 
         // The scarf trails over one shoulder, leaving the bedroll visible from behind.
@@ -91,7 +111,7 @@ namespace CaveFigures
         Mesh.Rod(Head + FVector(0, 0, 9), Head + FVector(0, 0, 14), 17, 17, Rubber, 12);
         Mesh.Rod(Head + FVector(13, 0, 13), Head + FVector(18, 0, 13), 7, 7, Gunmetal, 9);
         Mesh.Rod(Head + FVector(18, 0, 13), Head + FVector(19, 0, 13), 5, 5, Lamp, 9);
-        RivetGun(Mesh, Breech);
+        RivetGun(Mesh, Breech, Weapon);
     }
 
     static void CrawlerLeg(FCaveMesh& Mesh, FVector Body, float Side, int32 Pair, float Stride, float Death)

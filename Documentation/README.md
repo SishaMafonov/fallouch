@@ -1,7 +1,7 @@
 # Fallouch documentation
 
-The current playable slice is **Shaft Nine**, version 0.1.0.
-The [Six Below mechanics plan](Planning/README.md) describes proposed work after that build.
+Play **The Empty Shift**, chapter one of Six Below, in Shaft Nine 0.7.0.
+See [controls and saves](Gameplay.md), [setup](Setup.md) and the [campaign plan](Planning/README.md).
 
 | Page | Use it to |
 | --- | --- |
@@ -10,11 +10,14 @@ The [Six Below mechanics plan](Planning/README.md) describes proposed work after
 | [Reference analysis](Planning/Research.md) | Trace design proposals to the manual and walkthrough |
 | [Visual atmosphere](Planning/Atmosphere.md) | Compare lighting, scenery, dialogue and sound with the proposed opening |
 | [Gameplay](Gameplay.md) | Learn the controls and encounter rules |
+| [Character creation and training](Character.md) | Choose a background, compare rank effects and spend objective credits |
+| [Turn-based combat](Tactics.md) | Compare hit chances from a violet hex and plan the rest of the turn |
 | [Decisions](Decisions.md) | See why technical and design choices were made |
+| [Combat decisions](CombatDecisions.md) | Review the turn budget, hex grid and camera framing |
 | [Implementation](Implementation.md) | Locate the code, map and material |
 | [Setup and tests](Setup.md) | Open the solution, build, launch and verify |
 | [Git hygiene](Hygiene.md) | Install the hook, review findings and confirm cleanup |
-| [Change log](Changelog.md) | Trace changes and verification by iteration |
+| [Change log](Changelog.md) | Trace each iteration, including the [initial setup and research](Changelog-2026-12-28.md) |
 
 ## Every iteration
 

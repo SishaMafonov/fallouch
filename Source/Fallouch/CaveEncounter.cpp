@@ -51,9 +51,18 @@ void FCaveEncounter::Reset()
     }
 
     Phase = EPhase::Ready;
+    ResetTactics();
     LastTarget = INDEX_NONE;
-    bWalking = false;
-    Destination = Hero.Position;
+    bChapter = false;
+    Profile = FCrewProfile();
+    bCacheFound = false;
+    Story = FCampaignState();
+    bRadioOpen = false;
+    bRetreating = false;
+    SignalTaps = 0;
+    Notice.Reset();
+    NoticeTime = 0.f;
+    CancelWalk();
 }
 
 FVector2D FCaveEncounter::Constrain(FVector2D Point, float Radius) const
@@ -158,10 +167,12 @@ FVector2D FCaveEncounter::NextWaypoint(FVector2D From, FVector2D To, float Radiu
 
 bool FCaveEncounter::WalkTo(FVector2D Point)
 {
-    if (IsOver())
+    if (IsTactical()) return Order(EOrder::Move, INDEX_NONE, Point);
+    if (IsOver() || bRadioOpen || bPackOpen || bRetreating)
     {
         return false;
     }
+    Pending = EProp::None;
     Destination = Constrain(Point, MinerRadius);
     bWalking = !Hero.Position.Equals(Destination, 1.f);
     return bWalking;
@@ -173,7 +184,7 @@ void FCaveEncounter::MoveHero(float Dt, FVector2D Direction)
     FVector2D Next = Hero.Position;
     if (!Direction.IsZero())
     {
-        bWalking = false;
+        CancelWalk();
         Next = Constrain(Hero.Position + Direction * StepSize, MinerRadius);
     }
     else if (bWalking)
@@ -183,20 +194,37 @@ void FCaveEncounter::MoveHero(float Dt, FVector2D Direction)
         bWalking = !Next.Equals(Destination, 1.f);
     }
     MoveBody(Hero, Next);
-    if (Hero.Stride > 0.f && Phase == EPhase::Ready)
+    if (Phase == EPhase::Ready && !bRetreating
+        && (bChapter ? Hero.Position.Y <= ShaftNine::DangerY : Hero.Stride > 0.f))
     {
-        Phase = EPhase::Fighting;
+        if (bChapter)
+        {
+            StartFight();
+            Notify(TEXT("Over the line! Your turn. Fight or use the siding switch."));
+        }
+        else Phase = EPhase::Fighting;
     }
 }
 
 bool FCaveEncounter::CanHit(int32 TargetIndex) const
 {
-    return !IsOver() && Enemies.IsValidIndex(TargetIndex) && Enemies[TargetIndex].Health > 0
-        && HasPath(Hero.Position, Enemies[TargetIndex].Position, 0.f);
+    return CanHitFrom(Hero.Position,TargetIndex);
+}
+
+bool FCaveEncounter::CanHitFrom(FVector2D From, int32 TargetIndex) const
+{
+    return !IsOver() && !bRadioOpen && !bRetreating && Story.Track != ETrack::Diverted
+        && Enemies.IsValidIndex(TargetIndex) && Enemies[TargetIndex].Health > 0
+        && HasPath(From, Enemies[TargetIndex].Position, 0.f);
 }
 
 void FCaveEncounter::Shoot(int32 TargetIndex)
 {
+    if (bChapter)
+    {
+        Order(EOrder::Shot,TargetIndex);
+        return;
+    }
     if (Hero.Cooldown > 0.f || !CanHit(TargetIndex))
     {
         return;
@@ -269,6 +297,35 @@ void FCaveEncounter::Pursue(FBody& Enemy, float Dt)
     MoveBody(Enemy, Constrain(Next, CrawlerRadius));
 }
 
+bool FCaveEncounter::HiddenInSiding(const FBody& Enemy) const
+{
+    return Enemy.Health > 0 && (Story.Track == ETrack::Diverted
+        || (bRetreating && Enemy.Position.Equals(ShaftNine::Siding(), 1.f)));
+}
+
+void FCaveEncounter::Retreat(float Dt)
+{
+    // Turn north between the posts instead of cutting through the west post.
+    const FVector2D Approach(ShaftNine::Siding().X, -218.f);
+    bool bAllInside = true;
+    for (FBody& Enemy : Enemies)
+    {
+        if (Enemy.Health <= 0 || HiddenInSiding(Enemy)) continue;
+        const bool bAligned = FMath::IsNearlyEqual(Enemy.Position.X, Approach.X, 1.f)
+            && Enemy.Position.Y <= Approach.Y + 1.f;
+        const FVector2D Goal = bAligned ? ShaftNine::Siding() : Approach;
+        const FVector2D Delta = NextWaypoint(Enemy.Position, Goal, CrawlerRadius) - Enemy.Position;
+        const float Travel = FMath::Min(Delta.Size(), 320.f * Dt);
+        MoveBody(Enemy, Enemy.Position + Delta.GetSafeNormal() * Travel);
+        if (!HiddenInSiding(Enemy)) bAllInside = false;
+    }
+    if (bAllInside)
+    {
+        bRetreating = false;
+        SecureTrack(ETrack::Diverted);
+    }
+}
+
 void FCaveEncounter::Step(float Seconds, FVector2D Move, bool bFireNearest)
 {
     // Short steps keep movement and cooldowns consistent across frame hitches.
@@ -281,6 +338,8 @@ void FCaveEncounter::Step(float Seconds, FVector2D Move, bool bFireNearest)
     Move.Normalize();
     for (int32 I = 0; I < Count; ++I)
     {
+        if (bRadioOpen || bPackOpen) return;
+        NoticeTime = FMath::Max(0.f, NoticeTime - Dt);
         AdvanceTimers(Hero, Dt);
         for (FBody& Enemy : Enemies)
         {
@@ -291,12 +350,29 @@ void FCaveEncounter::Step(float Seconds, FVector2D Move, bool bFireNearest)
             continue;
         }
 
+        if (IsTactical())
+        {
+            StepTurn(Dt);
+            continue;
+        }
+        if (bRetreating)
+        {
+            Retreat(Dt);
+            continue;
+        }
+        const bool bAtExit = bChapter && InReach(EProp::Exit);
         MoveHero(Dt, Move);
-        if (bFireNearest && Hero.Cooldown <= 0.f && Phase != EPhase::Cleared)
+        if (IsTactical()) continue;
+        if (Pending != EProp::None && InReach(Pending))
+        {
+            Interact(Pending);
+            if (bRadioOpen || IsOver()) return;
+        }
+        if (!bChapter && bFireNearest && Hero.Cooldown <= 0.f && Phase != EPhase::Cleared)
         {
             FireNearest();
         }
-        if (Phase == EPhase::Fighting)
+        if (!bChapter && Phase == EPhase::Fighting)
         {
             for (FBody& Enemy : Enemies)
             {
@@ -308,7 +384,7 @@ void FCaveEncounter::Step(float Seconds, FVector2D Move, bool bFireNearest)
             if (Hero.Health == 0)
             {
                 Phase = EPhase::Lost;
-                bWalking = false;
+                CancelWalk();
                 Hero.Stride = 0.f;
                 for (FBody& Enemy : Enemies)
                 {
@@ -316,11 +392,13 @@ void FCaveEncounter::Step(float Seconds, FVector2D Move, bool bFireNearest)
                 }
             }
         }
-        if (Phase == EPhase::Cleared && FVector2D::DistSquared(Hero.Position, Exit) <= FMath::Square(110.f))
+        if (bChapter && !bAtExit && !IsOver() && InReach(EProp::Exit))
         {
-            Phase = EPhase::Won;
-            bWalking = false;
-            Hero.Stride = 0.f;
+            CheckExit();
+        }
+        else if (!bChapter && Phase == EPhase::Cleared && InReach(EProp::Exit))
+        {
+            CheckExit();
         }
     }
 }

@@ -60,3 +60,40 @@ Use the [atmosphere study](Planning/Atmosphere.md) to review the original mine f
 The proposed chapter needs a safe first clue and a distinct pay chest. The current rail and two
 similar chests make these the first questions to test. Compare an early mockup with the baseline
 in grayscale and with audio muted. Lighting, props and sounds remain proposals until playtested.
+
+## 2026-12-29 · The Empty Shift
+
+### 009 · Keep both outcomes distinct
+
+The chapter is now the default. Keep [003](#003--first-playable-encounter) under
+`-FallouchBaseline`. A cleared track and a diverted one both permit the same next action.
+Keep the surviving crawlers alive and hidden past the gate. Derive the journal, prompts and
+ending from those facts so alternate event orders and reloads do not depend on counters.
+
+### 010 · Preserve a safe retry and a separate player save
+
+Place the automatic checkpoint after the first safe inspection and replace it at IX.
+Defer it if the signal is decoded during pursuit or diversion. Pause on the journal and radio.
+Save stable facts and restore without a pending walk or channel selection. Combat saves include
+the safe retry from that run. Replacing a manual slot remains a deliberate player action.
+
+### 011 · Communicate with the room
+
+Apply [008](#008--compare-scene-readability-before-changing-the-art) with dimmer crystal beds,
+a lit six-tube rail and an attendance rack on the near chest. Keep the existing camera.
+Let one counter drive the knocks, lights and caption so silence preserves the clue.
+Use a separate mesh for moving parts to avoid rebuilding the walls on each signal.
+The [review questions](Planning/Atmosphere.md) still need first-time players.
+
+## Combat decisions
+
+See [012–015 · Turns and hex movement](CombatDecisions.md) for action costs, path previews
+and comparing attack chances from a destination.
+
+### 016 · 2026-12-29 · Make the miner's training count before IX
+
+Give each [specialty](Character.md) an effect in the opening room. A starter preset gets one
+immediate benefit. Spreading points evenly delays that benefit until the first upgrade.
+Use the objective ledger as the training budget so repeated actions cannot earn extra credit.
+Record Nell's answer when she hears the call. Later training can find a missed dressing,
+but changing the radio response requires returning to an earlier save.

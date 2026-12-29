@@ -1,4 +1,5 @@
 #include "CaveGameMode.h"
+#include "ChapterHUD.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "GameFramework/PlayerController.h"
@@ -63,12 +64,12 @@ void ACaveHUD::DrawHUD()
         const FVector Hit(Game.Enemies[Game.LastTarget].Position, 63);
         const float Yaw = FMath::RadiansToDegrees(FMath::Atan2(Hero.Facing.Y,Hero.Facing.X));
         const FVector Muzzle = FVector(Hero.Position,0) + FVector(83,10,119).RotateAngleAxis(Yaw,FVector::UpVector);
-        if (Hero.Attack > .5f)
+        if (Hero.Attack > .5f && !Game.bLastMelee)
         {
             Line(Muzzle,Hit,FLinearColor(1,.35f,.04f,.4f),4);
             Line(Muzzle,Hit,Paper,1);
         }
-        for (int32 I=0; I<9; ++I)
+        for (int32 I=0; I<9 && !Game.bLastMiss; ++I)
         {
             const FVector Dir = FVector(58,0,I*11).RotateAngleAxis(137.f*I,FVector::UpVector);
             const FVector Spark = Hit + Dir * (1.f-Hero.Attack);
@@ -77,7 +78,8 @@ void ACaveHUD::DrawHUD()
     }
 
     if (Game.bWalking && !bFinished) Ring(Game.Destination, 39, Paper);
-    if (Game.Phase == Phase::Cleared)
+    if (Game.IsPlayerTurn()) Ring(Game.Hero.Position,72,FLinearColor(FColor(137,224,193)));
+    if (!Game.bChapter && Game.Phase == Phase::Cleared)
     {
         Ring(Game.Exit, 92, Gold);
         const FVector Mark = Project(FVector(Game.Exit,47));
@@ -92,12 +94,20 @@ void ACaveHUD::DrawHUD()
             ++Kills;
             continue;
         }
-        const bool bAiming = I == Pawn->Hover && !bFinished;
-        if (bAiming)
+        if (Game.bRetreating || Game.HiddenInSiding(Enemy)) continue;
+        const bool bAiming = I == Pawn->Hover && !bFinished && !Game.Busy();
+        const bool bActive = Game.IsTactical() && Game.Actor == I+1;
+        if (bActive)
         {
-            Ring(Enemy.Position,120,Game.CanHit(I) ? Hot : Steel);
+            Ring(Enemy.Position,120,Hot);
         }
-        if (bAiming || (Enemy.Health < Game.EnemyMaxHealth && !bFinished))
+        else if (bAiming)
+        {
+            const bool bAllowed = Game.bChapter
+                ? Game.Quote(Pawn->bMelee ? EOrder::Strike : EOrder::Shot,I).bValid : Game.CanHit(I);
+            Ring(Enemy.Position,120,bAllowed ? Hot : Steel);
+        }
+        if (Game.IsTactical() || bAiming || (Enemy.Health < Game.EnemyMaxHealth && !bFinished))
         {
             const FVector Top = Project(FVector(Enemy.Position,145));
             DrawRect(Slate, Top.X-25*S, Top.Y-6*S, 50*S, 8*S);
@@ -105,11 +115,26 @@ void ACaveHUD::DrawHUD()
             {
                 DrawRect(Hot, Top.X+(J*16-23)*S, Top.Y-4*S, 14*S, 4*S);
             }
-            if (bAiming && !Game.CanHit(I)) Text(TEXT("BLOCKED"),Top.X,Top.Y-25*S,15,Paper,true);
+            if (Enemy.bSnared || bActive)
+            {
+                DrawRect(Slate, Top.X-52*S, Top.Y-32*S, 104*S, 24*S);
+                const FString Label = Enemy.bSnared ? FString(TEXT("SNARED")) : FString::Printf(TEXT("Crawler %d"), I+1);
+                Text(Label,Top.X,Top.Y-30*S,18,Enemy.bSnared ? Gold : Paper,true);
+            }
+            else if (!Game.bChapter && bAiming && !Game.CanHit(I))
+            {
+                Text(TEXT("BLOCKED"),Top.X,Top.Y-25*S,15,Paper,true);
+            }
         }
     }
 
     if (Pawn->Hurt>0.f) DrawRect(FLinearColor(.88f,.09f,.04f,.2f*Pawn->Hurt),0,0,W,H);
+    if (Game.bChapter)
+    {
+        ChapterHUD::Draw(*this, *Pawn, *Canvas);
+        return;
+    }
+
     Plate(20*S,20*S,205,64);
     Text(TEXT("SHAFT   IX"),35*S,28*S,20,Paper);
     Text(FString::Printf(TEXT("%03d HP"), Hero.Health),145*S,31*S,15,Gold);

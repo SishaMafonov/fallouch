@@ -1,31 +1,58 @@
 # Acceptance and playtest plan
 
-[Plan](README.md) · [Roadmap](Roadmap.md) · [Rule proposals](Rules.md)
+[Plan](README.md) · [Roadmap](Roadmap.md) · [Rules and tuning](Rules.md)
 
-These are future checks. The planning review covers document consistency and route arithmetic only.
+The [verification script](../Setup.md#verification) exercises the real-time baseline and the chapter.
+These are expected observations for local 0.7.0. See the [change log](../Changelog.md) for results.
 
-## Automated checks by stage
+## Chapter checks
 
 | Stage | Scenario | Required observation |
 | --- | --- | --- |
-| 0 | Run the original room | Existing Combat, Movement, Restart and Stage tests still pass at both sizes. |
+| 0 | Run the original room at both sizes | Check Combat, Movement, Restart and Stage in the real-time baseline. |
 | 1 | Save and reload a rail inspection | Same signal, position, health and journal. No second reward or hostility change. |
 | 1 | Load a corrupt or unsupported slot | Explain the error. Leave the live game and last good slot intact. |
 | 2 | Cross both track outcomes, both channels and evidence yes/no | Eight distinct histories reach the exit. Verify reply and tags after reloading each. |
-| 2 | Interact early, cancel movement, click through the radio | Show the missing step. No accidental movement, shot or choice. |
+| 2 | Interact early, cancel a free walk, click through the radio | Show the missing step. No accidental movement, shot or choice. |
 | 2 | Divert zero-kill and after one defeat | Survivors leave pursuit. Closed gate and journal agree after returning. |
 | 2 | Repeat a signal, switch, chest, call or handoff | No duplicate facts, rewards or transitions. |
-| 3 | Load a prior-stage save | New fields get safe defaults. Existing evidence and objectives survive. |
-| 3 | Buy, cancel, reject overweight, reload and heal | Item and currency totals balance. Failed actions leave both inventories intact. |
+| 3 | Migrate a schema 1 fight and tally-house checkpoint | Keep wounds, evidence, defeated enemies and call. Begin an old fight on a full miner turn. |
+| 3 | Load a schema 2 save | Start balanced. Keep ammunition, AP, call and unspent objective credits. |
+| 3 | Edit each preset | Spend exactly three points. No rank above two. No rail or combat input while the card is open. |
+| 3 | Compare two upgrades, cancel, then confirm one | Only confirmation spends two credits. Loading preserves the benefit. |
+| 3 | Train after the chest or radio | A return visit can yield one dressing. The call stays unchanged. |
+| 3 | Call Nell with testimony or tags | Promise quiet help without evacuation. Persuasion 3 also gives a confession. |
+| 3 | Open inventory, save and apply a dressing | Opening costs 2 AP. Reloading the save keeps it open. Treatment costs 2 more and removes one dressing. |
+| 3 | Spend first aid, snare and ammunition | Each skill stays spent through a save. Reload only available rivets and keep melee available at zero. |
+| 4 | Start combat in different places and end it | Center the grid on the miner at each engagement. Restore free movement when combat ends. |
+| 4 | Load a fight saved before hex movement | Anchor the grid at the miner. Place living crawlers on distinct legal hexes. |
+| 4 | Route around pillars, room edges and living combatants | Both sides follow the shortest legal path. Each adjacent step costs 1 AP. Solid cover blocks shots. |
+| 4 | Hover over a reachable hex, then click | The gold path ends on the chosen hex in the mint range. The AP charge matches the step count. |
+| 4 | Hover over a violet hex, then toggle M | Highlight only valid targets for the selected weapon. Show each target’s own hit chance from that hex. |
+| 4 | Compare two destinations, then move to one | Hover preserves AP, ammunition and the next roll. After moving, each attack chance matches its preview. No automatic attack. |
+| 4 | Hold Shift over a hex obscured by a fixture or crawler, then click | Preview and target the floor without interacting or attacking. Occupied cells remain blocked. |
+| 4 | Use a fixture after a three-step approach | Charge 5 AP once. At 4 AP only a discounted switch pull succeeds. |
+| 4 | Wait at zero AP and hold Space | No extra shot or automatic turn change. End the turn explicitly and compare enemy actions at different frame rates. |
+| 4 | Save during a paid walk, enemy action or diversion | Keep the prior slot intact. Accept a save on the next player decision. |
+| 4 | Reload a decision with an active guard or snare | Retain remaining AP, round, effects and safe retry. Repeating the same shot gives the same roll. |
+
+[Turn tests](../../Source/Fallouch/Tests/TacticsTests.cpp) cover actions, supplies and routing.
+[Save tests](../../Source/Fallouch/Tests/ChapterSaveTests.cpp) cover migration, invalid data,
+the next decision and eight complete opening histories.
+
+## Future campaign checks
+
+| Stage | Scenario | Required observation |
+| --- | --- | --- |
+| 3 | Buy, cancel or reject an overweight load | Item and currency totals balance. Failed actions leave both inventories intact. |
 | 3 | Attempt each task with a minimum-rank build | An explicit fallback exists for every required step. |
-| 4 | Walk around a pillar, fire through cover, cancel or run out of points | Preview equals actual cost. Invalid attacks spend no ammunition or points. |
-| 4 | Save at a turn boundary and replay the same orders at different frame rates | Same initiative, hits and damage. An open menu and held Space cannot advance turns. |
 | 5 | Revisit each area in different orders | No new stock, repeated rewards, restored enemies or clock reset unless explicitly scheduled. |
 | 5 | Leave the yard unvisited | Both basic levers remain available. No missing scene or reference. |
 | 6 | Commit at mark five, wait to mark six, reload after resolution | Exactly one outcome. No second lever or different epilogue after load. |
 
 ## Worked routes
 
+These are calculations for the proposed [tide clock](Rules.md#tide-clock).
 Time starts after the briefing. Each row gives the elapsed marks in order of play.
 
 | History | Costs | Expected |
@@ -60,8 +87,8 @@ the ore bridge makes the combined rescue a difficult choice before shortening th
    one speaker and a variable roster before introducing companions.
 3. Smoke-test a cooked Windows build from a clean profile. Confirm the new maps, material,
    localized text, definitions and save migration are available without the editor.
-4. Ask a new player to finish without killing anything and another to spend the last scrip.
-   Record the first unclear interaction, whether they predicted the tide cost, and their explanation
-   of the ending. Retest any confusion before adding more content.
+4. Ask one player to finish peacefully and another to explain a turn with only two AP left.
+   Record the first unclear interaction. Once barter and the tide clock exist, test the last scrip
+   and ask players to predict the time cost before committing.
 5. Update [the index and change log](../README.md#every-iteration), check links and line counts,
    and run the [Git hygiene check](../Hygiene.md). Never automate cleanup confirmation.

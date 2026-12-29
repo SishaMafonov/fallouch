@@ -2,8 +2,8 @@
 
 [Plan](README.md) · [First chapter](FirstChapter.md) · [Mechanics research](Research.md) · [Art pipeline](../Implementation.md#art-pipeline)
 
-**Research draft · 2026-12-28.** The current build is Shaft Nine 0.1.0.
-The questions below are for an art review of *Six Below*. No changes to the playable scene are assumed.
+**Research and playtest guide · 2026-12-29.** Compare the 0.1.0 baseline with The Empty Shift in local 0.7.0.
+The table below gives the original treatments and questions for a player review.
 
 ## What to look at in Fallout (1997)
 
@@ -37,9 +37,9 @@ The questions below are for an art review of *Six Below*. No changes to the play
 The 0.1.0 render shows the exit spur ending in rubble near the crawlers.
 Both banded chests have lamps, and four crystal beds already glow at the perimeter.
 See [scenery](../../Source/Fallouch/CaveScenery.cpp) and [spawn positions](../../Source/Fallouch/CaveEncounter.cpp).
-These details pose specific problems for the [proposed investigation](FirstChapter.md).
+These details informed the [playable investigation](FirstChapter.md).
 
-| Question for the next mockup | One treatment to try | How to check it |
+| Art review question | Original treatment to compare | How to check it |
 | --- | --- | --- |
 | Can the miner investigate safely? | Expose a short length of rail near the starting boots. Show the same worn edge disappearing under shale toward IX. Leave the existing exit track in place. | Before moving, ask where the knocks came from. A first inspection must be possible without crossing the danger line. |
 | Which chest belongs to the shift crew? | Give the near chest a hinged tally rack, six rubbed brass hooks and a square painted label. Leave the distant chest plain. | Hide markers. Ask which box might hold attendance records. Check the lid silhouette in grayscale. |
@@ -49,8 +49,11 @@ These details pose specific problems for the [proposed investigation](FirstChapt
 
 ## Review sequence
 
-1. Compare the current room and one mockup at 4:3 and widescreen using the [setup guide](../Setup.md#verification).
+1. Compare baseline and chapter at both viewport sizes in the [setup guide](../Setup.md#verification).
 2. At thumbnail size, point to the miner, both threats, the possible clue and IX. Repeat without color.
 3. Listen for the gap between the last impact and the room tone. Repeat muted with captions.
-4. Record missed cues and the first place each player looked. Change one cue at a time.
-   Keep the [existing encounter](../Gameplay.md) as the baseline. These tests await a chapter prototype.
+4. Start combat. Ask the player to trace a gold route around a pillar and find a violet diamond.
+   Hover over it. Can the player match each hit percentage to its crawler when both stand close together?
+   Can they still see both crawlers and predict the [cost of reaching and pulling the switch](Rules.md#combat)?
+5. Record missed cues and the first place each player looked. Change one cue at a time.
+   The [test script](../Setup.md#verification) captures both scenes. Player review is still open.

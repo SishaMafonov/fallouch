@@ -2,14 +2,17 @@
 
 [Documentation](../README.md) · [Playable build](../Gameplay.md) · [Current C++](../Implementation.md)
 
-**Planning draft · 2026-12-28.** The current build is still Shaft Nine 0.1.0.
-The opening, rules, costs and names below are proposals. No campaign code has shipped.
+**Local build · 0.7.0 · 2026-12-29.** The Empty Shift ends with the tally-house reply.
+Choose a [background](../Character.md) and train after two distinct objectives.
+Explore freely until combat starts. On the [combat grid](Rules.md#combat), moving one hex
+costs one of the miner's six action points. Hover over a violet hex to compare the
+chance of hitting each available target from there.
 
-## What to build first
+## First playtest
 
-Make one room support two ways past the crawlers. Let the miner hear six people
-signaling from below, decide who hears their distress call, and leave through the lit tunnel.
-On reload, the same people should remember that decision. Test this before building a second area.
+Can someone discover the diversion without a hint, explain the six knocks and recognize
+who heard the call after loading? In a second run, can they predict how far they can move
+while keeping enough points for a shot?
 
 | Read | Question it answers |
 | --- | --- |
@@ -18,13 +21,15 @@ On reload, the same people should remember that decision. Test this before build
 | [Six Below](Story.md) | What happens, who wants what, and what can the player change? |
 | [First playable chapter](FirstChapter.md) | What exactly happens in Shaft Nine? |
 | [Implementation order](Roadmap.md) | Where do the changes go in C++, and what blocks the next stage? |
-| [Rule proposals](Rules.md) | How do builds, actions, combat, trade and time interact? |
+| [Rules and tuning](Rules.md) | Which costs apply now and which belong to later chapters? |
 | [Test plan](Verification.md) | Which combinations must work before each milestone closes? |
 
 ## Scope
 
 - Keep Unreal 4.27.2, Visual Studio 2019, single-player C++, orthographic projection and the existing art.
-- Preserve the real-time room as a regression scenario. Trial turn-based combat in the campaign separately.
+- Launch the original real-time room with `-FallouchBaseline` for regression checks.
+- The default chapter includes character creation, training and the starter kit from stage 3,
+  plus the turn system from stage 4. Barter, travel and later acts remain proposals.
 - Use the existing mine as the story's starting point. Add areas only when a choice needs them.
 - Budget one chapter, then one short campaign. Defer a free-roaming world, party combat,
   crafting trees, procedural campaigns, multiplayer and voice production.
@@ -34,6 +39,6 @@ On reload, the same people should remember that decision. Test this before build
 ## Decision points
 
 After the first chapter, compare whether first-time players discover both routes.
-After the tactical prototype, decide whether to retain turns or extend real-time play.
+Check whether the turn display makes the cost of moving, inspecting and using inventory clear.
 After the first full tide cycle, tune the cost of saving both the crew and the market.
 Record the playtest evidence in [Decisions](../Decisions.md) before treating these defaults as final.
